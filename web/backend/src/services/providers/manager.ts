@@ -155,18 +155,76 @@ export class ProviderManager {
 
   /**
    * Generates optional structured advisory review using primary provider with automatic fallback.
+   * If userSettings are provided, respects the user's preferred order, enabled/disabled flags,
+   * custom decrypted API keys, and selected models.
    */
   public async generateAdvisoryReview(
     jobSummary: string,
     resumeSummary: string,
     scoreReport: Record<string, any>,
-    preferredProvider?: ProviderId
+    preferredProvider?: ProviderId,
+    userSettings?: {
+      preferredProvider?: ProviderId;
+      fallbackOrder?: ProviderId[];
+      providers?: Partial<
+        Record<
+          ProviderId,
+          {
+            enabled: boolean;
+            apiKeyDecrypted?: string;
+            model?: string;
+          }
+        >
+      >;
+    }
   ): Promise<AiReviewOutput | null> {
-    const chain = resolvedFallbackChain(preferredProvider);
-    const configuredChain = chain.filter((id) => this.isProviderConfigured(id));
+    // 1. Resolve fallback chain based on user settings or system config
+    const targetPreferred = preferredProvider || userSettings?.preferredProvider;
+    let chain: ProviderId[] = [];
 
-    if (configuredChain.length === 0) {
-      log.warn('No AI providers configured with valid API keys. Proceeding deterministic-only.');
+    if (userSettings?.fallbackOrder && userSettings.fallbackOrder.length > 0) {
+      const order = targetPreferred
+        ? [targetPreferred, ...userSettings.fallbackOrder.filter((p) => p !== targetPreferred)]
+        : userSettings.fallbackOrder;
+      const seen = new Set<ProviderId>();
+      for (const p of order) {
+        if (!seen.has(p) && PROVIDER_IDS.includes(p)) {
+          seen.add(p);
+          chain.push(p);
+        }
+      }
+    } else {
+      chain = resolvedFallbackChain(targetPreferred);
+    }
+
+    // 2. Filter chain: Exclude any provider explicitly disabled by the user
+    // and verify the provider has either a user-provided key or a system env key
+    const effectiveChain: Array<{
+      id: ProviderId;
+      key: string;
+      model: string;
+    }> = [];
+
+    for (const providerId of chain) {
+      const userCfg = userSettings?.providers?.[providerId];
+      if (userCfg && userCfg.enabled === false) {
+        log.info('Skipping disabled provider in fallback chain', { provider: providerId });
+        continue;
+      }
+
+      const key = userCfg?.apiKeyDecrypted || providerKey(providerId);
+      if (!key || key.length < 5) {
+        continue;
+      }
+
+      const model = userCfg?.model || providerModel(providerId);
+      effectiveChain.push({ id: providerId, key, model });
+    }
+
+    if (effectiveChain.length === 0) {
+      log.warn(
+        'No active AI providers available (all disabled or unconfigured). Proceeding deterministic-only.'
+      );
       return null;
     }
 
@@ -207,12 +265,12 @@ Selected Projects: ${(scoreReport.projects || [])
 
 Review the candidate's verified background against the job description and generate your advisory review JSON:`;
 
-    let lastError: Error | null = null;
-
-    for (const providerId of configuredChain) {
+    let lastError: any = null;
+    for (const item of effectiveChain) {
+      const providerId = item.id;
       const def = PROVIDERS[providerId];
-      const key = providerKey(providerId);
-      const model = providerModel(providerId);
+      const key = item.key;
+      const model = item.model;
       const start = Date.now();
 
       log.info('Attempting AI advisory review', { provider: providerId, model });

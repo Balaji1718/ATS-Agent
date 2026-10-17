@@ -96,6 +96,12 @@ export interface AnalysisPayload {
 export interface AnalysisResponse {
   ok: boolean;
   runId: string;
+  persistence?: {
+    persisted: boolean;
+    mode: 'cloud' | 'local_only' | 'unpersisted';
+    error?: string;
+    warning?: string;
+  };
   report: {
     engine_version: string;
     generated_at: string;
@@ -200,6 +206,7 @@ export interface AnalysisResponse {
     disclaimer: string;
   } | null;
   scoreDelta?: number;
+  jobDescription?: string;
 }
 
 export interface HistoryRecord {
@@ -269,6 +276,81 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   return data as T;
 }
 
+export interface EvidenceItem {
+  id: string;
+  userId: string;
+  title: string;
+  category: 'project' | 'skill' | 'experience' | 'certification' | 'accomplishment';
+  description: string;
+  skills: string[];
+  metrics: string[];
+  sourceFilename?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface RecommendedEvidence {
+  evidence: EvidenceItem;
+  relevanceScore: number;
+  matchedSkills: string[];
+  rationale: string;
+  source: string;
+  approved: boolean;
+}
+
+export interface ProviderConfigData {
+  providers: Array<ProviderStatusItem & { enabled?: boolean; userConfigured?: boolean }>;
+  preferredProvider: string;
+  fallbackOrder: string[];
+  webReader: {
+    enabled: boolean;
+    provider: 'jina' | 'readability';
+    endpoint: string;
+    configured: boolean;
+    keyMasked: string;
+  };
+}
+
+export interface CompanyResearch {
+  company: string;
+  website?: string;
+  summary: string;
+  typicalTechStack: string[];
+  keyHiringPriorities: string[];
+  atsSystemType: string;
+  sourceUrl?: string;
+  source: string;
+}
+
+export interface AtsComparisonData {
+  comparisonType?: string;
+  educationalDisclaimer?: string;
+  ruleBasedEngine: {
+    system: string;
+    score: number;
+    scoringMethod: string;
+    strengths: string[];
+    criticalGates: string[];
+  };
+  legacyKeywordAts: {
+    system: string;
+    description: string;
+    scoringFactors: string[];
+    keyRisks: string[];
+    formattingRules: string[];
+  };
+  modernSemanticAts: {
+    system: string;
+    description: string;
+    scoringFactors: string[];
+    recommendations: string[];
+  };
+  externalAtsNotice: {
+    externalScoresAvailable: boolean;
+    explanation: string;
+  };
+}
+
 export const api = {
   getStatus: () => request<SystemStatus>('/api/config/status'),
   getResumeProfile: () => request<ResumeProfile>('/api/resume/profile'),
@@ -306,10 +388,99 @@ export const api = {
   getHistory: () => request<{ history: HistoryRecord[] }>('/api/analysis'),
   deleteHistoryRecord: (id: string) =>
     request<{ ok: boolean; id: string }>(`/api/analysis/${id}`, { method: 'DELETE' }),
-  testProvider: (providerId: string) =>
+
+  // Providers & Web Reader
+  getProvidersConfig: () => request<ProviderConfigData>('/api/providers'),
+  saveProviderSettings: (settings: any) =>
+    request<{ ok: boolean; message: string }>('/api/providers/settings', {
+      method: 'PUT',
+      body: JSON.stringify(settings),
+    }),
+  testProvider: (providerId: string, customKey?: string, model?: string) =>
     request<{ ok: boolean; latencyMs: number; model: string; error?: string }>(
       `/api/providers/${providerId}/test`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ apiKey: customKey, model }),
+      }
+    ),
+  testWebReader: () =>
+    request<{ ok: boolean; latencyMs: number; method?: string; message?: string; error?: string }>(
+      '/api/providers/web-reader/test',
       { method: 'POST' }
     ),
+
+  // Evidence Library
+  listEvidence: () => request<{ ok: boolean; items: EvidenceItem[] }>('/api/evidence'),
+  createEvidence: (item: Omit<EvidenceItem, 'id' | 'userId' | 'createdAt' | 'updatedAt'>) =>
+    request<{ ok: boolean; evidence: EvidenceItem }>('/api/evidence', {
+      method: 'POST',
+      body: JSON.stringify(item),
+    }),
+  updateEvidence: (id: string, item: Partial<EvidenceItem>) =>
+    request<{ ok: boolean; evidence: EvidenceItem }>(`/api/evidence/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(item),
+    }),
+  deleteEvidence: (id: string) =>
+    request<{ ok: boolean; id: string }>(`/api/evidence/${id}`, { method: 'DELETE' }),
+  extractEvidenceDoc: (payload: { filename: string; contentBase64: string }) =>
+    request<{
+      ok: boolean;
+      extracted: {
+        text: string;
+        title: string;
+        category: EvidenceItem['category'];
+        skills: string[];
+        metrics: string[];
+      };
+    }>('/api/evidence/extract', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  recommendEvidence: (jdText: string) =>
+    request<{ ok: boolean; recommendations: RecommendedEvidence[] }>('/api/evidence/recommend', {
+      method: 'POST',
+      body: JSON.stringify({ jdText }),
+    }),
+
+  // Research & External ATS Comparison
+  researchCompany: (companyName: string, roleTitle?: string, companyUrl?: string) =>
+    request<{ ok: boolean; research: CompanyResearch }>('/api/research/company', {
+      method: 'POST',
+      body: JSON.stringify({ companyName, roleTitle, companyUrl }),
+    }),
+  getAtsComparison: (scoreReport?: any, roleTitle?: string) =>
+    request<{ ok: boolean; comparison: AtsComparisonData }>('/api/research/ats-comparison', {
+      method: 'POST',
+      body: JSON.stringify({ scoreReport, roleTitle }),
+    }),
+
+  // Resume Editor Compilation & Export
+  compileEditedTex: (runId: string, texSource: string) =>
+    request<{
+      ok: boolean;
+      success: boolean;
+      pageCount: number;
+      fitLevel: number;
+      pdfUrl: string;
+      texUrl: string;
+      notes: string[];
+      warnings: string[];
+      errors: string[];
+    }>(`/api/analysis/${runId}/compile`, {
+      method: 'POST',
+      body: JSON.stringify({ texSource }),
+    }),
+  exportDocx: (runId: string, texSource: string) =>
+    request<{
+      ok: boolean;
+      success: boolean;
+      docxUrl: string;
+      sizeBytes: number;
+    }>(`/api/analysis/${runId}/export-docx`, {
+      method: 'POST',
+      body: JSON.stringify({ texSource }),
+    }),
 };
 

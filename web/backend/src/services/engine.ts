@@ -76,6 +76,29 @@ export interface BridgeCheckResponse {
   skillsByCategory: Record<string, string[]>;
 }
 
+export interface BridgeCompileResponse {
+  ok: boolean;
+  op: 'compile_latex';
+  runId: string;
+  success: boolean;
+  pdfPath: string;
+  texPath: string;
+  pageCount: number;
+  fitLevel: number;
+  errors: string[];
+  warnings: string[];
+  notes: string[];
+}
+
+export interface BridgeDocxResponse {
+  ok: boolean;
+  op: 'export_docx';
+  runId: string;
+  success: boolean;
+  docxPath: string;
+  sizeBytes: number;
+}
+
 export class EngineService {
   private pythonPath: string;
   private bridgeScript: string;
@@ -322,6 +345,34 @@ export class EngineService {
 
   public async runCheck(resumePath?: string): Promise<BridgeCheckResponse> {
     return this.callBridge<BridgeCheckResponse>({ op: 'check', resumePath }, 20_000);
+  }
+
+  public async compileLatex(options: {
+    runId: string;
+    texSource: string;
+  }): Promise<BridgeCompileResponse> {
+    return this.callBridge<BridgeCompileResponse>(
+      {
+        op: 'compile_latex',
+        runId: options.runId,
+        texSource: options.texSource,
+      },
+      engineConfig.tailorTimeoutMs
+    );
+  }
+
+  public async exportDocx(options: {
+    runId: string;
+    texSource: string;
+  }): Promise<BridgeDocxResponse> {
+    return this.callBridge<BridgeDocxResponse>(
+      {
+        op: 'export_docx',
+        runId: options.runId,
+        texSource: options.texSource,
+      },
+      30_000
+    );
   }
 }
 

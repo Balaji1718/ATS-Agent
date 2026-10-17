@@ -17,6 +17,8 @@ import { resumeRouter } from './routes/resume.js';
 import { jobsRouter } from './routes/jobs.js';
 import { providersRouter } from './routes/providers.js';
 import { analysisRouter } from './routes/analysis.js';
+import { evidenceRouter } from './routes/evidence.js';
+import { researchRouter } from './routes/research.js';
 
 export function createApp(): express.Application {
   const app = express();
@@ -96,6 +98,8 @@ export function createApp(): express.Application {
   app.use('/api/jobs', jobsRouter);
   app.use('/api/providers', providersRouter);
   app.use('/api/analysis', analysisRouter);
+  app.use('/api/evidence', evidenceRouter);
+  app.use('/api/research', researchRouter);
 
   // Serve compiled production frontend if built
   if (serverConfig.serveFrontend && existsSync(paths.frontendDist)) {

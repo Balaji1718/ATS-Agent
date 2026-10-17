@@ -280,11 +280,76 @@ def op_check(payload: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def op_compile_latex(payload: Dict[str, Any]) -> Dict[str, Any]:
+    from ats.config import AppConfig
+    from ats.latex import compile_to_one_page, find_pdflatex
+
+    run_id = _require_str(payload, "runId")
+    tex_source = _require_str(payload, "texSource", max_len=1_000_000)
+    out_dir = _resolve_out_dir(run_id)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    config = AppConfig.load()
+    pdflatex_bin = find_pdflatex(config.settings.pdflatex)
+    if not pdflatex_bin:
+        raise BridgeError("pdflatex_not_found", "pdflatex was not found. Please install MiKTeX or TeX Live.")
+
+    res, final_source = compile_to_one_page(
+        tex_source,
+        out_dir,
+        stem="resume_revised",
+        pdflatex=pdflatex_bin,
+        target_pages=1,
+    )
+
+    pdf_path = out_dir / "resume_revised.pdf"
+    tex_path = out_dir / "resume_revised.tex"
+    if not pdf_path.exists() or not res.success:
+        err_msg = "; ".join(res.errors) if res.errors else "pdflatex failed to produce PDF"
+        raise BridgeError("compile_failed", f"LaTeX compilation failed: {err_msg}", detail="\n".join(res.errors + res.warnings))
+
+    return {
+        "runId": run_id,
+        "success": res.success,
+        "pdfPath": str(pdf_path),
+        "texPath": str(tex_path),
+        "pageCount": res.page_count,
+        "fitLevel": res.fit_level,
+        "errors": res.errors,
+        "warnings": res.warnings,
+        "notes": res.notes,
+    }
+
+
+def op_export_docx(payload: Dict[str, Any]) -> Dict[str, Any]:
+    from ats.docx_export import export_tex_to_docx
+
+    run_id = _require_str(payload, "runId")
+    tex_source = _require_str(payload, "texSource", max_len=1_000_000)
+    out_dir = _resolve_out_dir(run_id)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    docx_path = out_dir / "resume_revised.docx"
+
+    try:
+        export_tex_to_docx(tex_source, docx_path)
+    except Exception as exc:
+        raise BridgeError("docx_export_failed", f"Failed generating Word document: {exc}") from exc
+
+    return {
+        "runId": run_id,
+        "success": True,
+        "docxPath": str(docx_path),
+        "sizeBytes": docx_path.stat().st_size,
+    }
+
+
 OPERATIONS = {
     "analysis": op_analysis,
     "tailor": op_tailor,
     "doctor": op_doctor,
     "check": op_check,
+    "compile_latex": op_compile_latex,
+    "export_docx": op_export_docx,
 }
 
 

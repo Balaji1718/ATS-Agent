@@ -96,6 +96,47 @@ describe('ATS Web Backend Test Suite', () => {
 
       expect(res.status).toBe(422);
     });
+
+    it('returns honest persistence status in analysis response without false cloud save claims', async () => {
+      const res = await request(app)
+        .post('/api/analysis')
+        .send({
+          jdText: 'Looking for a Senior Python and React Software Engineer with AWS experience.',
+          tailor: false,
+          compile: false,
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body.ok).toBe(true);
+      expect(res.body.runId).toBeDefined();
+      expect(res.body.report).toBeDefined();
+      expect(typeof res.body.report.overall_estimated_match).toBe('number');
+
+      // Persistence tracking must be explicit and honest
+      expect(res.body.persistence).toBeDefined();
+      expect(typeof res.body.persistence.persisted).toBe('boolean');
+      expect(['cloud', 'local_only', 'unpersisted']).toContain(res.body.persistence.mode);
+      if (!res.body.persistence.persisted) {
+        expect(res.body.persistence.warning).toBeDefined();
+      }
+    }, 15000);
+  });
+
+  describe('Cloud Deployment Configuration (render.yaml)', () => {
+    it('requires ENCRYPTION_SECRET without hardcoded secrets in render.yaml', async () => {
+      const fs = await import('node:fs');
+      const path = await import('node:path');
+      const renderYamlPath = path.resolve(__dirname, '../../../render.yaml');
+      expect(fs.existsSync(renderYamlPath)).toBe(true);
+      const content = fs.readFileSync(renderYamlPath, 'utf8');
+
+      // Must declare ENCRYPTION_SECRET
+      expect(content).toContain('key: ENCRYPTION_SECRET');
+      expect(content).toContain('sync: false');
+
+      // Must not contain any committed secret value
+      expect(content).not.toMatch(/value:\s*[a-f0-9]{32,}/i);
+    });
   });
 
   describe('Artifact download security', () => {
@@ -230,6 +271,121 @@ describe('ATS Web Backend Test Suite', () => {
     });
   });
 
+  describe('Evidence Library Endpoints', () => {
+    it('rejects GET /api/evidence without auth token', async () => {
+      const res = await request(app).get('/api/evidence');
+      expect(res.status).toBe(401);
+      expect(res.body.error.code).toBe('unauthorized');
+    });
+
+    it('rejects POST /api/evidence without auth token', async () => {
+      const res = await request(app)
+        .post('/api/evidence')
+        .send({ title: 'Test Project', category: 'project', description: 'Details about this project' });
+      expect(res.status).toBe(401);
+      expect(res.body.error.code).toBe('unauthorized');
+    });
+
+    it('rejects POST /api/evidence/upload without auth token', async () => {
+      const res = await request(app)
+        .post('/api/evidence/upload')
+        .attach('file', Buffer.from('test content'), 'test.txt');
+      expect(res.status).toBe(401);
+      expect(res.body.error.code).toBe('unauthorized');
+    });
+
+    it('rejects POST /api/evidence/recommend without auth token', async () => {
+      const res = await request(app)
+        .post('/api/evidence/recommend')
+        .send({ jdText: 'Software Engineer Python' });
+      expect(res.status).toBe(401);
+      expect(res.body.error.code).toBe('unauthorized');
+    });
+
+    it('rejects DELETE /api/evidence/:id without auth token', async () => {
+      const res = await request(app).delete('/api/evidence/test-item-id');
+      expect(res.status).toBe(401);
+      expect(res.body.error.code).toBe('unauthorized');
+    });
+  });
+
+  describe('Research and ATS Methodology Comparison', () => {
+    it('rejects POST /api/research/company without company or jdText', async () => {
+      const res = await request(app).post('/api/research/company').send({});
+      expect(res.status).toBe(422);
+      expect(res.body.error).toBeDefined();
+    });
+
+    it('returns honest educational ATS comparison without fabricated scores', async () => {
+      const res = await request(app)
+        .post('/api/research/ats-comparison')
+        .send({
+          roleTitle: 'Senior Python Developer'
+        });
+      expect(res.status).toBe(200);
+      expect(res.body.comparison).toBeDefined();
+      expect(res.body.comparison.comparisonType).toBe('educational_methodology_comparison');
+      expect(res.body.comparison.educationalDisclaimer).toContain('educational');
+      expect(res.body.comparison.ruleBasedEngine).toBeDefined();
+      expect(res.body.comparison.legacyKeywordAts).toBeDefined();
+      expect(res.body.comparison.modernSemanticAts).toBeDefined();
+      expect(res.body.comparison.externalAtsNotice).toBeDefined();
+
+      // Verify no fabricated external scores
+      expect(res.body.comparison.externalAtsNotice.externalScoresAvailable).toBe(false);
+      expect(res.body.comparison.externalAtsNotice.explanation).toContain('ATS');
+    });
+  });
+
+  describe('Provider Settings Security', () => {
+    it('rejects PUT /api/providers/settings without auth token', async () => {
+      const res = await request(app)
+        .put('/api/providers/settings')
+        .send({ providerOrder: ['groq'] });
+      expect(res.status).toBe(401);
+      expect(res.body.error.code).toBe('unauthorized');
+    });
+
+    it('rejects POST /api/providers/web-reader/test without auth token', async () => {
+      const res = await request(app).post('/api/providers/web-reader/test').send({});
+      expect(res.status).toBe(401);
+      expect(res.body.error.code).toBe('unauthorized');
+    });
+
+    it('rejects unknown provider in POST /api/providers/:provider/test', async () => {
+      const res = await request(app).post('/api/providers/fake-provider/test').send({});
+      expect(res.status).toBe(400);
+      expect(res.body.error.message).toContain('Unknown provider');
+    });
+  });
+
+  describe('Resume LaTeX Compile & Word Docx Export Endpoints', () => {
+    it('rejects POST /api/analysis/:id/compile with missing latexSource', async () => {
+      const res = await request(app)
+        .post('/api/analysis/system-default-master/compile')
+        .send({});
+      expect(res.status).toBe(422);
+      expect(res.body.error).toBeDefined();
+      expect(res.body.error.message).toMatch(/latex source/i);
+    });
+
+    it('rejects POST /api/analysis/:id/export-docx with missing latexSource', async () => {
+      const res = await request(app)
+        .post('/api/analysis/system-default-master/export-docx')
+        .send({});
+      expect(res.status).toBe(422);
+      expect(res.body.error).toBeDefined();
+      expect(res.body.error.message).toMatch(/latex source/i);
+    });
+
+    it('rejects path traversal in compile route', async () => {
+      const res = await request(app)
+        .post('/api/analysis/..%2f..%2fetc/compile')
+        .send({ latexSource: '\\documentclass{article}\\begin{document}Hi\\end{document}' });
+      expect(res.status).toBe(422);
+    });
+  });
+
   describe('Helper utilities', () => {
     it('describeKey correctly masks secrets without exposing characters', () => {
       expect(describeKey('')).toBe('not set');
@@ -237,4 +393,5 @@ describe('ATS Web Backend Test Suite', () => {
     });
   });
 });
+
 

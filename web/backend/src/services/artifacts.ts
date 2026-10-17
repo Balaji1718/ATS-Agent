@@ -13,10 +13,13 @@ import path from 'node:path';
 import { paths, PROJECT_ROOT } from '../env.js';
 import { AppError } from '../errors.js';
 
-export type ArtifactType = 'pdf' | 'report' | 'json' | 'tex' | 'log';
+export type ArtifactType = 'pdf' | 'report' | 'json' | 'tex' | 'log' | 'docx' | 'pdf-revised' | 'docx-revised';
 
 const ALLOWED_EXTENSIONS: Record<ArtifactType, string> = {
   pdf: '.pdf',
+  'pdf-revised': '.pdf',
+  docx: '.docx',
+  'docx-revised': '.docx',
   report: '.md',
   json: '.json',
   tex: '.tex',
@@ -25,6 +28,9 @@ const ALLOWED_EXTENSIONS: Record<ArtifactType, string> = {
 
 const MIME_TYPES: Record<ArtifactType, string> = {
   pdf: 'application/pdf',
+  'pdf-revised': 'application/pdf',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'docx-revised': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   report: 'text/markdown; charset=utf-8',
   json: 'application/json; charset=utf-8',
   tex: 'text/plain; charset=utf-8',
@@ -66,8 +72,15 @@ export class ArtifactService {
         const files = readdirSync(dir);
 
         // Find file matching target extension
-        if (artifactType === 'pdf') {
-          const match = files.find((f) => f.endsWith('.pdf'));
+        if (artifactType === 'pdf-revised') {
+          const match = files.find((f) => f === 'resume_revised.pdf') || files.find((f) => f.endsWith('.pdf'));
+          if (match) resolvedFile = path.join(dir, match);
+        } else if (artifactType === 'pdf') {
+          // If a revised pdf exists, it may be preferred, otherwise default pdf
+          const match = files.find((f) => f === 'resume_revised.pdf') || files.find((f) => f.endsWith('.pdf'));
+          if (match) resolvedFile = path.join(dir, match);
+        } else if (artifactType === 'docx' || artifactType === 'docx-revised') {
+          const match = files.find((f) => f === 'resume_revised.docx' || f.endsWith('.docx'));
           if (match) resolvedFile = path.join(dir, match);
         } else if (artifactType === 'report') {
           const match = files.find((f) => f === 'report.md' || f.endsWith('.md'));
@@ -76,7 +89,7 @@ export class ArtifactService {
           const match = files.find((f) => f === 'analysis_after.json' || f === 'analysis.json' || f.endsWith('.json'));
           if (match) resolvedFile = path.join(dir, match);
         } else if (artifactType === 'tex') {
-          const match = files.find((f) => f.endsWith('.tex'));
+          const match = files.find((f) => f === 'resume_revised.tex') || files.find((f) => f.endsWith('.tex'));
           if (match) resolvedFile = path.join(dir, match);
         } else if (artifactType === 'log') {
           const match = files.find((f) => f.endsWith('.log'));

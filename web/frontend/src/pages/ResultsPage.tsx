@@ -17,13 +17,15 @@ import {
   ListChecks,
 } from 'lucide-react';
 import type { AnalysisResponse } from '../lib/api';
+import { ResumeEditor } from '../components/ResumeEditor';
 
 interface ResultsPageProps {
   result: AnalysisResponse;
   onReset: () => void;
+  user?: any | null;
 }
 
-export const ResultsPage: React.FC<ResultsPageProps> = ({ result, onReset }) => {
+export const ResultsPage: React.FC<ResultsPageProps> = ({ result, onReset, user }) => {
   const [skillFilter, setSkillFilter] = useState<'all' | 'matched' | 'listed_only' | 'partial' | 'missing'>('all');
   const [copied, setCopied] = useState(false);
 
@@ -72,9 +74,23 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ result, onReset }) => 
       {/* Top action bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-            Analysis Results
-          </span>
+          <div className="flex items-center space-x-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+              Analysis Results
+            </span>
+            {result.persistence?.persisted && result.persistence.mode === 'cloud' && (
+              <span className="inline-flex items-center space-x-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
+                <CheckCircle2 className="w-3 h-3" />
+                <span>Saved to Cloud</span>
+              </span>
+            )}
+            {result.persistence && !result.persistence.persisted && (
+              <span className="inline-flex items-center space-x-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
+                <AlertTriangle className="w-3 h-3" />
+                <span>Session Only</span>
+              </span>
+            )}
+          </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">
             {report.job?.title || 'Target Role Analysis'}
           </h1>
@@ -101,6 +117,28 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ result, onReset }) => 
           </button>
         </div>
       </div>
+
+      {/* Cloud Persistence Notification Banner */}
+      {result.persistence && !result.persistence.persisted && result.persistence.mode === 'cloud' && (
+        <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-xs flex items-start space-x-3">
+          <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <p className="font-bold text-sm">Cloud Save Notice</p>
+            <p>
+              Your analysis was computed successfully, but it could not be saved to your cloud profile history
+              {result.persistence.error ? ` (${result.persistence.error})` : ''}.
+              You can still review, edit, compile, and download your tailored resume during this session, but this report will not be retained in your account history.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {result.persistence && result.persistence.persisted && result.persistence.warning && (
+        <div className="p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-300 dark:border-blue-800 text-blue-900 dark:text-blue-200 text-xs flex items-start space-x-2.5">
+          <AlertTriangle className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
+          <span>{result.persistence.warning}</span>
+        </div>
+      )}
 
       {/* Main Score Banner & Eligibility */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -544,6 +582,7 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ result, onReset }) => 
           </div>
         </div>
       )}
+      <ResumeEditor result={result} user={user} />
     </div>
   );
 };

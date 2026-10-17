@@ -102,7 +102,7 @@ export const App: React.FC = () => {
         )}
 
         {activeTab === 'results' && currentResult && (
-          <ResultsPage result={currentResult} onReset={handleReset} />
+          <ResultsPage result={currentResult} onReset={handleReset} user={user} />
         )}
 
         {activeTab === 'history' && <HistoryPage user={user} />}

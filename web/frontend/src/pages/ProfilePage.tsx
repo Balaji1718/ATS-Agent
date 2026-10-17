@@ -15,6 +15,7 @@ import {
   Lock,
 } from 'lucide-react';
 import { api, type ResumeProfile, type ResumeItem } from '../lib/api';
+import { EvidenceLibrary } from '../components/EvidenceLibrary';
 
 interface ProfilePageProps {
   profile: ResumeProfile | null;
@@ -152,9 +153,16 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ profile, user, onOpenA
               Evidence Projects
             </span>
           </div>
-          <p className="text-2xl font-black text-slate-900 dark:text-white">
-            {profile?.evidenceProjects?.length || 5}
-          </p>
+          <div className="text-2xl font-black text-slate-900 dark:text-white">
+            {profile ? (
+              profile.evidenceProjects?.length ?? 0
+            ) : (
+              <span className="text-sm font-normal text-slate-400 flex items-center gap-1.5 pt-1">
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <span>Loading…</span>
+              </span>
+            )}
+          </div>
           <p className="text-xs text-slate-500">Documented project histories in YAML</p>
         </div>
 
@@ -165,9 +173,16 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ profile, user, onOpenA
               Skill Taxonomy
             </span>
           </div>
-          <p className="text-2xl font-black text-slate-900 dark:text-white">
-            {profile?.skillsCount || 158}
-          </p>
+          <div className="text-2xl font-black text-slate-900 dark:text-white">
+            {profile ? (
+              profile.skillsCount ?? 0
+            ) : (
+              <span className="text-sm font-normal text-slate-400 flex items-center gap-1.5 pt-1">
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <span>Loading…</span>
+              </span>
+            )}
+          </div>
           <p className="text-xs text-slate-500">Canonical tech & concept aliases</p>
         </div>
       </div>
@@ -306,6 +321,9 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ profile, user, onOpenA
         )}
       </div>
 
+      {/* User-Specific Evidence Library */}
+      <EvidenceLibrary user={user} onOpenAuth={onOpenAuth} />
+
       {/* Documented Evidence Base Projects */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
         <div className="flex items-center space-x-2">
@@ -318,25 +336,38 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ profile, user, onOpenA
           The engine validates resume skill claims against these real projects in <code className="font-mono text-xs">data/projects/evidence_base.yaml</code>.
         </p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 pt-2">
-          {(profile?.evidenceProjects || ['findback', 'airquality_analytics', 'healthguardian_ai', 'skillbridge', 'spendpilot']).map((alias, idx) => (
-            <div
-              key={idx}
-              className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/30 flex items-center space-x-3"
-            >
-              <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-xs uppercase">
-                {alias.slice(0, 2)}
-              </div>
-              <div className="truncate">
-                <p className="font-bold text-sm text-slate-900 dark:text-white capitalize">
-                  {alias.replace('_', ' ')}
-                </p>
-                <p className="text-[11px] font-mono text-slate-400 truncate">
-                  alias: {alias}
-                </p>
-              </div>
+        <div className="pt-2">
+          {!profile ? (
+            <div className="flex items-center space-x-2 py-4 text-slate-400 text-xs">
+              <Loader2 className="w-4 h-4 animate-spin text-emerald-500" />
+              <span>Loading verified project evidence from database...</span>
             </div>
-          ))}
+          ) : (profile.evidenceProjects || []).length === 0 ? (
+            <p className="text-xs text-slate-400 italic py-2">
+              No evidence base projects are currently indexed.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+              {profile.evidenceProjects.map((alias, idx) => (
+                <div
+                  key={idx}
+                  className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/30 flex items-center space-x-3"
+                >
+                  <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-xs uppercase">
+                    {alias.slice(0, 2)}
+                  </div>
+                  <div className="truncate">
+                    <p className="font-bold text-sm text-slate-900 dark:text-white capitalize">
+                      {alias.replace(/_/g, ' ')}
+                    </p>
+                    <p className="text-[11px] font-mono text-slate-400 truncate">
+                      alias: {alias}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 

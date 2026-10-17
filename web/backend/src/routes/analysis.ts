@@ -12,6 +12,8 @@ import { historyService, type HistoryRecord } from '../services/history.js';
 import { providerManager } from '../services/providers/manager.js';
 import { type ProviderId, PROVIDER_IDS, supabaseConfig, paths } from '../env.js';
 import { optionalAuth } from '../middleware/auth.js';
+import { loadUserSettings } from './providers.js';
+import { decryptSecret } from '../services/crypto.js';
 import {
   getAdminClient,
   uploadUserFile,
@@ -175,11 +177,36 @@ analysisRouter.post('/', optionalAuth, async (req, res, next) => {
     let aiReviewOutput = null;
     if (aiReview) {
       try {
+        let userRuntimeSettings: any = undefined;
+        if (req.user) {
+          const userSaved = await loadUserSettings(req.user.id);
+          if (userSaved) {
+            const runtimeProviders: Record<string, any> = {};
+            for (const [pId, pCfg] of Object.entries(userSaved.providers || {})) {
+              let decryptedKey: string | undefined = undefined;
+              if (pCfg?.apiKeyEncrypted) {
+                decryptedKey = decryptSecret(pCfg.apiKeyEncrypted) || undefined;
+              }
+              runtimeProviders[pId] = {
+                enabled: pCfg?.enabled ?? true,
+                apiKeyDecrypted: decryptedKey,
+                model: pCfg?.model,
+              };
+            }
+            userRuntimeSettings = {
+              preferredProvider: userSaved.preferredProvider,
+              fallbackOrder: userSaved.fallbackOrder,
+              providers: runtimeProviders,
+            };
+          }
+        }
+
         aiReviewOutput = await providerManager.generateAdvisoryReview(
           scoreReport.job?.raw_text || jdText,
           scoreReport.resume?.text || '',
           scoreReport,
-          aiProvider
+          aiProvider,
+          userRuntimeSettings
         );
       } catch (aiErr: any) {
         log.warn('Advisory review failed, continuing with deterministic analysis', {
@@ -216,12 +243,24 @@ analysisRouter.post('/', optionalAuth, async (req, res, next) => {
     };
     historyService.saveRecord(historyRecord);
 
+    // Track cloud persistence outcome accurately
+    let persistenceStatus: {
+      persisted: boolean;
+      mode: 'cloud' | 'local_only' | 'unpersisted';
+      error?: string;
+      warning?: string;
+    } = {
+      persisted: false,
+      mode: req.user && supabaseConfig.isConfigured ? 'cloud' : req.user ? 'unpersisted' : 'local_only',
+    };
+
     // If user is authenticated and Supabase is configured, persist to Supabase
     if (req.user && supabaseConfig.isConfigured) {
       try {
         const admin = getAdminClient();
 
         // 1. Upload artifacts to private storage bucket under ${userId}/analyses/${runId}/
+        const failedArtifacts: string[] = [];
         for (const art of createdArtifactFiles) {
           try {
             const buffer = readFileSync(art.filepath);
@@ -248,6 +287,7 @@ analysisRouter.post('/', optionalAuth, async (req, res, next) => {
               created_at: new Date().toISOString(),
             });
           } catch (artErr: any) {
+            failedArtifacts.push(art.filename);
             log.warn('Failed to upload artifact to Supabase storage', {
               filename: art.filename,
               error: artErr.message,
@@ -276,21 +316,49 @@ analysisRouter.post('/', optionalAuth, async (req, res, next) => {
             artifacts: artifactUrls,
             aiReview: aiReviewOutput,
             scoreDelta,
+            jobDescription: jdText,
           },
           created_at: new Date().toISOString(),
         });
 
         if (analysisDbErr) {
           log.error('Failed to persist analysis to Supabase DB', { error: analysisDbErr.message });
+          persistenceStatus = {
+            persisted: false,
+            mode: 'cloud',
+            error: analysisDbErr.message,
+            warning: 'Analysis succeeded, but saving to your cloud history failed.',
+          };
+        } else {
+          persistenceStatus = {
+            persisted: true,
+            mode: 'cloud',
+            ...(failedArtifacts.length > 0
+              ? { warning: `Analysis saved to cloud history, but ${failedArtifacts.length} artifact(s) could not be uploaded to storage.` }
+              : {}),
+          };
         }
       } catch (dbErr: any) {
         log.error('Supabase analysis persistence error', { error: dbErr.message });
+        persistenceStatus = {
+          persisted: false,
+          mode: 'cloud',
+          error: dbErr.message,
+          warning: 'Analysis succeeded, but cloud storage/database connection failed.',
+        };
       }
+    } else {
+      persistenceStatus = {
+        persisted: false,
+        mode: req.user ? 'unpersisted' : 'local_only',
+        warning: 'Analysis completed in local session mode without cloud persistence.',
+      };
     }
 
     res.json({
       ok: true,
       runId,
+      persistence: persistenceStatus,
       report: scoreReport,
       before: beforeReport,
       ats: atsResult,
@@ -299,6 +367,7 @@ analysisRouter.post('/', optionalAuth, async (req, res, next) => {
       artifacts: artifactUrls,
       aiReview: aiReviewOutput,
       scoreDelta,
+      jobDescription: jdText,
     });
   } catch (err) {
     next(err);
@@ -381,8 +450,12 @@ analysisRouter.get('/:id', optionalAuth, async (req, res, next) => {
         .single();
 
       if (dbAnalysis) {
+        const resJson = dbAnalysis.result_json || {};
         return res.json({
-          record: dbAnalysis.result_json || dbAnalysis,
+          record: {
+            ...resJson,
+            jobDescription: dbAnalysis.job_description || resJson.jobDescription,
+          },
         });
       }
     }
@@ -392,6 +465,126 @@ analysisRouter.get('/:id', optionalAuth, async (req, res, next) => {
       throw new AppError('not_found', `Analysis run '${id}' not found in history.`);
     }
     res.json({ record });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// POST /api/analysis/:id/compile - Compile edited LaTeX source to PDF
+// ---------------------------------------------------------------------------
+const CompileTexSchema = z.object({
+  texSource: z.string().min(10, 'LaTeX source must be at least 10 characters.'),
+});
+
+analysisRouter.post('/:id/compile', optionalAuth, async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const parseResult = CompileTexSchema.safeParse(req.body);
+    if (!parseResult.success) {
+      throw new AppError('validation_failed', 'LaTeX source must be at least 10 characters.');
+    }
+
+    const { texSource } = parseResult.data;
+    const compileRes = await engineService.compileLatex({ runId: id, texSource });
+
+    // If authenticated, persist revised artifacts to Supabase storage
+    if (req.user && supabaseConfig.isConfigured) {
+      try {
+        const admin = getAdminClient();
+        if (existsSync(compileRes.pdfPath)) {
+          const pdfBuffer = readFileSync(compileRes.pdfPath);
+          const uploadRes = await uploadUserFile({
+            userId: req.user.id,
+            folder: 'analyses',
+            filename: `${id}_resume_revised.pdf`,
+            buffer: pdfBuffer,
+            contentType: 'application/pdf',
+          });
+
+          await admin.from('resume_files').insert({
+            id: crypto.randomUUID(),
+            user_id: req.user.id,
+            analysis_id: id,
+            storage_key: uploadRes.storageKey,
+            filename: 'resume_revised.pdf',
+            mime_type: 'application/pdf',
+            file_size_bytes: pdfBuffer.length,
+            created_at: new Date().toISOString(),
+          });
+        }
+      } catch (uploadErr: any) {
+        log.warn('Could not upload revised PDF to Supabase storage', { error: uploadErr.message });
+      }
+    }
+
+    res.json({
+      ok: true,
+      success: compileRes.success,
+      pageCount: compileRes.pageCount,
+      fitLevel: compileRes.fitLevel,
+      pdfUrl: `/api/analysis/${id}/artifacts/pdf-revised`,
+      texUrl: `/api/analysis/${id}/artifacts/tex`,
+      notes: compileRes.notes,
+      warnings: compileRes.warnings,
+      errors: compileRes.errors,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// POST /api/analysis/:id/export-docx - Export edited LaTeX to genuine Word .docx
+// ---------------------------------------------------------------------------
+analysisRouter.post('/:id/export-docx', optionalAuth, async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const parseResult = CompileTexSchema.safeParse(req.body);
+    if (!parseResult.success) {
+      throw new AppError('validation_failed', 'LaTeX source must be at least 10 characters.');
+    }
+
+    const { texSource } = parseResult.data;
+    const docxRes = await engineService.exportDocx({ runId: id, texSource });
+
+    // If authenticated, persist to Supabase storage
+    if (req.user && supabaseConfig.isConfigured) {
+      try {
+        const admin = getAdminClient();
+        if (existsSync(docxRes.docxPath)) {
+          const docxBuffer = readFileSync(docxRes.docxPath);
+          const mimeType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+          const uploadRes = await uploadUserFile({
+            userId: req.user.id,
+            folder: 'analyses',
+            filename: `${id}_resume_revised.docx`,
+            buffer: docxBuffer,
+            contentType: mimeType,
+          });
+
+          await admin.from('resume_files').insert({
+            id: crypto.randomUUID(),
+            user_id: req.user.id,
+            analysis_id: id,
+            storage_key: uploadRes.storageKey,
+            filename: 'resume_revised.docx',
+            mime_type: mimeType,
+            file_size_bytes: docxBuffer.length,
+            created_at: new Date().toISOString(),
+          });
+        }
+      } catch (uploadErr: any) {
+        log.warn('Could not upload revised DOCX to Supabase storage', { error: uploadErr.message });
+      }
+    }
+
+    res.json({
+      ok: true,
+      success: true,
+      docxUrl: `/api/analysis/${id}/artifacts/docx-revised`,
+      sizeBytes: docxRes.sizeBytes,
+    });
   } catch (err) {
     next(err);
   }
@@ -450,19 +643,47 @@ analysisRouter.get('/:id/artifacts/:type', optionalAuth, async (req, res, next) 
     const { id, type } = req.params;
 
     // Check if stored in Supabase for authenticated user
-    if (req.user && supabaseConfig.isConfigured) {
+    if (supabaseConfig.isConfigured) {
       const admin = getAdminClient();
-      const { data: fileRecord } = await admin
-        .from('resume_files')
-        .select('storage_key, filename, mime_type')
-        .eq('analysis_id', id)
-        .eq('user_id', req.user.id)
-        .ilike('filename', `%${type === 'report' ? '.md' : '.' + type}`)
-        .single();
 
-      if (fileRecord && fileRecord.storage_key) {
-        const signedUrl = await createSignedDownloadUrl(req.user.id, fileRecord.storage_key, 300);
-        return res.redirect(signedUrl);
+      // Check if analysis belongs to an authenticated user
+      const { data: dbAnalysis } = await admin
+        .from('analyses')
+        .select('user_id')
+        .eq('id', id)
+        .maybeSingle();
+
+      if (dbAnalysis) {
+        if (!req.user || req.user.id !== dbAnalysis.user_id) {
+          throw new AppError('unauthorized', 'Access denied: You do not have permission to download this artifact.');
+        }
+
+        const patternMap: Record<string, string> = {
+          report: '%.md',
+          pdf: '%.pdf',
+          'pdf-revised': '%resume_revised.pdf',
+          docx: '%.docx',
+          'docx-revised': '%resume_revised.docx',
+          tex: '%.tex',
+          json: '%.json',
+          log: '%.log',
+        };
+        const searchPattern = patternMap[type] || `%${type}`;
+
+        const { data: fileRecord } = await admin
+          .from('resume_files')
+          .select('storage_key, filename, mime_type')
+          .eq('analysis_id', id)
+          .eq('user_id', req.user.id)
+          .ilike('filename', searchPattern)
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+
+        if (fileRecord && fileRecord.storage_key) {
+          const signedUrl = await createSignedDownloadUrl(req.user.id, fileRecord.storage_key, 300);
+          return res.redirect(signedUrl);
+        }
       }
     }
 

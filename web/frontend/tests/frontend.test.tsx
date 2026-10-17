@@ -81,7 +81,7 @@ describe('Frontend Component Tests', () => {
     expect(screen.getByText('LaTeX')).toBeInTheDocument();
   });
 
-  it('renders Workspace page with character counter and action button', () => {
+  it('renders Workspace page with character counter, resume selector, and unified job input', () => {
     const onAnalysisComplete = vi.fn();
 
     render(
@@ -92,10 +92,15 @@ describe('Frontend Component Tests', () => {
       />
     );
 
-    expect(screen.getByText('Paste Job Description')).toBeInTheDocument();
-    expect(screen.getByText('Import from Job URL')).toBeInTheDocument();
+    // Target Resume card
+    expect(screen.getByText('Target Resume:')).toBeInTheDocument();
+    expect(screen.getByText('+ Upload Resume')).toBeInTheDocument();
 
-    const textarea = screen.getByPlaceholderText(/Paste the full job description here/i);
+    // Unified Job Description section
+    expect(screen.getByText('Target Job Description')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(/Import from URL:/i)).toBeInTheDocument();
+
+    const textarea = screen.getByPlaceholderText(/Paste or edit the job description/i);
     fireEvent.change(textarea, { target: { value: 'Senior Software Engineer with Python and AWS experience' } });
 
     expect(screen.getByText(/characters/i)).toBeInTheDocument();

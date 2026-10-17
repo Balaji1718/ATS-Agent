@@ -16,11 +16,19 @@ services:
         value: 0.0.0.0
       - key: SERVE_FRONTEND
         value: "true"
+      # REQUIRED: Dedicated server-side AES-256-GCM secret (minimum 32 characters or 64 hex characters).
+      # Never commit real secret values. The backend fails closed immediately if missing or weak.
+      - key: ENCRYPTION_SECRET
+        sync: false
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_SECRET_KEY
         sync: false
       - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_PUBLISHABLE_KEY
         sync: false
       - key: JINA_API_KEY
         sync: false
