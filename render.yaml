@@ -2,16 +2,14 @@ services:
   - type: web
     name: ats-agent
     env: node
-    plan: starter
+    plan: free
     region: oregon
     buildCommand: bash render-build.sh
-    startCommand: npm start
+    startCommand:  bash -c 'export PATH="$HOME/.TinyTeX/bin/x86_64-linux:$PATH"; exec npm start'
     healthCheckPath: /api/health/ready
     envVars:
       - key: NODE_VERSION
         value: 22.12.0
-      - key: PORT
-        value: 8787
       - key: HOST
         value: 0.0.0.0
       - key: SERVE_FRONTEND
