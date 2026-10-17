@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ats-resume-agent"
+version = "1.0.0"
+description = "Local, explainable ATS resume analysis and LaTeX-preserving resume tailoring."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+
+# Deliberately light: every dependency is CPU-only and has a Windows wheel.
+# There is no torch, no transformers and no GPU requirement anywhere.
+dependencies = [
+    "pymupdf>=1.24",
+    "python-docx>=1.1",
+    "scikit-learn>=1.4",
+    "rapidfuzz>=3.9",
+    "pyyaml>=6.0.1",
+    "typer>=0.12",
+    "rich>=13.7",
+    "requests>=2.31",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.2"]
+
+[project.scripts]
+ats = "ats.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ats"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "slow: tests that invoke pdflatex (run with -m slow; deselected by -m 'not slow')",
+]

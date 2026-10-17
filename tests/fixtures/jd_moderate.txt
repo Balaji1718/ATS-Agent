@@ -1,0 +1,32 @@
+Job Title: Junior Backend Developer (Java)
+Company: MidSize Enterprise Solutions
+
+About the role
+We are hiring a junior backend developer for our payments integrations team.
+
+Requirements:
+- Must have strong experience with Java and Spring Boot
+- Required: Hibernate and JPA
+- Required: MySQL schema design
+- Experience with REST API integration
+- Knowledge of unit testing with JUnit
+- Understanding of Git-based workflows
+
+Preferred qualifications:
+- Exposure to Docker is nice to have
+- Familiarity with MongoDB is a plus
+- Knowledge of Kafka is a bonus
+
+Eligibility:
+- B.Tech / B.E in Information Technology or Computer Science
+- Graduation batch: 2026-2028
+- Minimum CGPA of 7.0
+
+Responsibilities:
+- Build and maintain Spring Boot REST services
+- Design MySQL schemas and write optimised queries
+- Write unit tests and participate in code reviews
+- Integrate third-party payment APIs
+
+Note: Our services are written in Java. Experience with Spring Boot is essential
+for this position and will be verified in the technical interview.

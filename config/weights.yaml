@@ -1,0 +1,71 @@
+# ---------------------------------------------------------------------------
+# Scoring configuration.
+#
+# `weights` MUST sum to 100.  Each dimension is scored 0-100 and contributes
+#   (score / 100) * weight
+# to the overall total.  The overall is a weighted summary, never a black box:
+# every dimension and its rationale appears in the report.
+# ---------------------------------------------------------------------------
+
+weights:
+  required_skills: 28          # technologies the posting marks as mandatory
+  preferred_skills: 8          # technologies the posting marks as nice-to-have
+  responsibility_alignment: 14 # stated duties matched by a resume bullet
+  project_evidence: 14         # requested tech proven by the selected projects
+  education_eligibility: 8     # degree, graduation batch, academic criteria
+  experience_seniority: 5      # years evidenced vs years requested
+  keyword_coverage: 10         # salient posting terms present in the resume
+  ats_readability: 6           # machine-readability of the document
+  claim_integrity: 7           # claims the project evidence does not support
+
+labels:
+  required_skills: "Required skill coverage"
+  preferred_skills: "Preferred skill coverage"
+  responsibility_alignment: "Responsibility / task alignment"
+  project_evidence: "Relevant project evidence"
+  education_eligibility: "Education and eligibility"
+  experience_seniority: "Experience and seniority"
+  keyword_coverage: "Keyword coverage and terminology"
+  ats_readability: "ATS parsing and readability"
+  claim_integrity: "Unsupported claims and contradictions"
+
+# Credit earned per match status.  These values encode the central rule of the
+# engine: a skill proved by a project is worth more than one merely listed.
+credit:
+  matched: 1.0        # found in the resume AND evidenced by project/experience
+  listed_only: 0.6    # listed in the skills section with no project evidence
+  partial: 0.35       # not present, but an adjacent technology is
+  missing: 0.0
+  unsupported: 0.0    # claimed but contradicted by the project documentation
+
+# Relative emphasis by requirement level (used where several skills are pooled).
+importance_weight:
+  required: 1.0
+  preferred: 0.45
+  optional: 0.2
+
+# ---------------------------------------------------------------------------
+# Hard gates.  These apply a CEILING on the overall score when an explicit,
+# non-negotiable requirement is unmet.  They always appear in the report under
+# "Score caps applied", and the uncapped total is reported alongside.
+# ---------------------------------------------------------------------------
+gates:
+  projects_to_select: 2
+  # If required-skill coverage falls below this floor, the overall is capped.
+  required_skills_floor: 55
+  missing_required_cap: 58
+  # If the posting's graduation-batch window excludes the candidate.
+  ineligible_cap: 40
+  # If resume text extraction was unreliable, no score can be trusted.
+  parse_failure_cap: 50
+  # Integrity penalty ceilings. Contradicted claims (documentation explicitly
+  # marks the technology unverified) carry real weight; a long tail of
+  # "mentioned but not in the docs" notes is capped so it cannot swamp the score.
+  high_claim_cap: 60
+  low_claim_cap: 24
+
+thresholds:
+  # Normalised similarity at which a stated duty counts as covered.
+  responsibility_cover: 0.32
+  # Similarity normalisation ceiling (raw TF-IDF cosines are small in practice).
+  similarity_scale: 0.45

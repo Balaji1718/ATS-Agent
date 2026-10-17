@@ -1,0 +1,24 @@
+{
+  "name": "ats-agent-fullstack",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ATS Resume Analysis Agent — Single-Service Fullstack Cloud Application",
+  "scripts": {
+    "install:frontend": "npm install --prefix web/frontend",
+    "install:backend": "npm install --prefix web/backend",
+    "install:all": "npm run install:frontend && npm run install:backend",
+    "build:frontend": "npm run build --prefix web/frontend",
+    "build:backend": "npm run build --prefix web/backend",
+    "build": "npm run build:frontend && npm run build:backend",
+    "typecheck:frontend": "npm run typecheck --prefix web/frontend",
+    "typecheck:backend": "npm run typecheck --prefix web/backend",
+    "typecheck": "npm run typecheck:frontend && npm run typecheck:backend",
+    "test:frontend": "npm test --prefix web/frontend",
+    "test:backend": "npm test --prefix web/backend",
+    "test:python": "pytest",
+    "test": "npm run test:backend && npm run test:frontend",
+    "start": "node web/backend/dist/index.js",
+    "dev:backend": "npm run dev --prefix web/backend",
+    "dev:frontend": "npm run dev --prefix web/frontend"
+  }
+}

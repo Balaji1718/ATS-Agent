@@ -1,0 +1,416 @@
+# ---------------------------------------------------------------------------
+# Skill taxonomy for the local ATS engine.
+#
+# `canonical` maps a canonical technology name to the aliases that should be
+# recognised as that technology.  Matching is longest-alias-first with strict
+# word boundaries, so "JavaScript" never triggers "Java" and "React Native"
+# wins over "React".
+#
+# Add your own entries freely - this file is the single place to teach the
+# engine new vocabulary.  Do not reuse the same alias under two skills: the
+# first definition wins.
+# ---------------------------------------------------------------------------
+
+canonical:
+  # --- Languages ---------------------------------------------------------
+  Java: ["Java 8", "Java 11", "Java 17", "Java SE", "Core Java"]
+  JavaScript: ["JS", "ES6", "ECMAScript", "Vanilla JS"]
+  TypeScript: ["TS"]
+  Python: ["Python 3", "Python3"]
+  C++: ["CPP", "C plus plus"]
+  C#: ["CSharp", "C Sharp", "dotnet C#"]
+  Go: ["Golang"]
+  Kotlin: []
+  Swift: []
+  PHP: []
+  Ruby: ["Ruby on Rails"]
+  Rust: []
+  Scala: []
+  R: ["R language"]
+  MATLAB: []
+  Dart: []
+  SQL: ["Structured Query Language", "SQL queries"]
+  Bash: ["Shell scripting", "Shell Script", "Bash scripting", "Linux shell"]
+  PowerShell: []
+
+  # --- Frontend ----------------------------------------------------------
+  HTML: ["HTML5", "HTML 5"]
+  CSS: ["CSS3", "CSS 3", "Cascading Style Sheets"]
+  React: ["React.js", "ReactJS", "React 18", "React 19", "React 17"]
+  React Native: ["ReactNative"]
+  Next.js: ["NextJS", "Next JS"]
+  Angular: ["AngularJS", "Angular 2+"]
+  Vue: ["Vue.js", "VueJS", "Vue 3"]
+  Svelte: ["SvelteKit"]
+  Tailwind CSS: ["Tailwind", "TailwindCSS", "Tailwind 3", "Tailwind 4"]
+  Bootstrap: []
+  Sass: ["SCSS", "Less"]
+  Redux: ["Redux Toolkit", "RTK"]
+  TanStack Query: ["React Query"]
+  TanStack Router: []
+  React Router: ["React Router DOM"]
+  Three.js: ["ThreeJS", "WebGL", "Three JS"]
+  Vite: []
+  Webpack: []
+  Framer Motion: ["Motion One"]
+  Radix UI: ["Radix"]
+  Material UI: ["MUI", "Material Design"]
+  Responsive Design: ["Responsive UI", "mobile-first design", "responsive web design"]
+  Accessibility: ["a11y", "WCAG", "web accessibility"]
+  Zod: ["Zod schema validation"]
+
+  # --- Backend / APIs ----------------------------------------------------
+  Node.js: ["NodeJS", "Node JS", "Node"]
+  Express.js: ["Express", "ExpressJS", "Express 4", "Express 5"]
+  NestJS: ["Nest.js"]
+  Spring Boot: ["SpringBoot", "Spring"]
+  Hibernate: ["JPA", "Hibernate ORM"]
+  Jakarta EE: ["Java EE", "J2EE"]
+  Django: []
+  Flask: []
+  FastAPI: []
+  REST APIs: ["REST", "RESTful", "REST API", "RESTful APIs", "REST API integration"]
+  GraphQL: []
+  gRPC: []
+  WebSockets: ["WebSocket", "Socket.IO", "socket.io"]
+  API Integration: ["API integrations", "third-party API integration", "external API integration"]
+  REST API Design: ["API design", "API development"]
+  Microservices: ["microservice architecture"]
+  Serverless: ["serverless functions", "FaaS"]
+  Authentication: ["Auth", "user authentication", "login systems"]
+  JWT: ["JSON Web Token", "JSON Web Tokens"]
+  OAuth: ["OAuth2", "OAuth 2.0", "OpenID Connect"]
+  RBAC: ["role-based access control", "role based workflows", "role-based workflows"]
+  Middleware: ["Express middleware"]
+  Nodemailer: ["SMTP email", "transactional email"]
+  Cron Jobs: ["cron", "scheduled jobs", "scheduled data collection", "node-cron"]
+  Caching: ["in-memory cache", "node-cache", "response caching"]
+  Rate Limiting: ["throttling"]
+  Input Validation: ["schema validation", "request validation"]
+
+  # --- Databases ---------------------------------------------------------
+  PostgreSQL: ["Postgres", "PostgreSQL 15", "psql", "pg"]
+  MySQL: ["MySQL 8"]
+  MongoDB: ["Mongo", "MongoDB Atlas", "mongoose"]
+  SQLite: []
+  Redis: ["Redis cache", "ElastiCache"]
+  Firebase: ["Firebase BaaS"]
+  Cloud Firestore: ["Firestore", "Google Cloud Firestore"]
+  Firebase Authentication: ["Firebase Auth"]
+  Firebase Cloud Messaging: ["FCM", "push notifications"]
+  Firebase Cloud Functions: ["Cloud Functions", "Firebase Functions"]
+  Firebase Hosting: []
+  Supabase: []
+  DynamoDB: ["AWS DynamoDB"]
+  Oracle DB: ["Oracle Database", "Oracle SQL", "Oracle 19c", "PL/SQL"]
+  Microsoft SQL Server: ["MSSQL", "SQL Server", "T-SQL"]
+  Elasticsearch: ["OpenSearch", "ELK stack"]
+  Apache Kafka: ["Kafka", "Confluent Kafka"]
+  RabbitMQ: ["AMQP", "message queue", "message broker"]
+  Database Design: ["schema design", "data modelling", "data modeling", "ERD", "normalization"]
+  Query Optimization: ["query tuning", "indexing", "database indexing"]
+
+  # --- Cloud / DevOps ----------------------------------------------------
+  AWS: ["Amazon Web Services", "AWS Cloud"]
+  Azure: ["Microsoft Azure"]
+  GCP: ["Google Cloud", "Google Cloud Platform"]
+  Docker: ["containerization", "Dockerfile"]
+  Kubernetes: ["K8s"]
+  CI/CD: ["continuous integration", "continuous deployment", "GitHub Actions", "CI CD"]
+  GitHub Actions: []
+  Terraform: []
+  Nginx: []
+  Linux: ["Ubuntu", "Debian", "Unix"]
+  Vercel: ["Vercel deployment"]
+  Netlify: []
+  Render: ["Render.com"]
+  Webpack: []
+  AWS Amplify: ["Amplify"]
+  Jenkins: ["Jenkins CI"]
+  Storybook: ["Storybook.js"]
+  Monitoring: ["logging", "observability", "telemetry"]
+  Git: ["Git version control"]
+  GitHub: ["GitHub.com"]
+  GitLab: []
+
+  # --- Mobile / Android --------------------------------------------------
+  Android: ["Android SDK", "Android development", "Android app", "Android Studio"]
+  Android SDK: ["minSdk", "targetSdk", "compileSdk"]
+  Jetpack Compose: ["Compose UI"]
+  XML Layouts: ["XML views", "Android XML", "layout XML"]
+  Gradle: ["Android Gradle Plugin", "AGP", "build.gradle"]
+  Firebase Admin SDK: []
+  iOS: ["iPhone development"]
+  Flutter: []
+  React Native Development: []
+  Push Notifications: ["FCM notifications", "cloud messaging"]
+
+  # --- AI / ML -----------------------------------------------------------
+  Machine Learning: ["ML", "ML models"]
+  Deep Learning: ["neural networks"]
+  NLP: ["Natural Language Processing"]
+  LLM Integration: ["LLM APIs", "large language model integration", "GenAI", "generative AI"]
+  Prompt Engineering: ["prompt design", "prompting"]
+  RAG: ["Retrieval Augmented Generation", "retrieval-augmented generation"]
+  Embeddings: ["vector embeddings", "semantic embeddings"]
+  Vector Databases: ["vector store", "chroma", "pinecone", "FAISS"]
+  TensorFlow: ["TF"]
+  PyTorch: ["Torch"]
+  scikit-learn: ["sklearn", "scikit learn"]
+  pandas: ["Pandas DataFrames"]
+  NumPy: ["Numpy"]
+  OpenCV: ["computer vision"]
+  Ollama: ["local LLM", "llama.cpp", "LM Studio", "vLLM"]
+  Groq API: ["Groq", "Groq Cloud", "Groq Llama"]
+  Gemini API: ["Google Gemini", "Gemini API integration"]
+  OpenAI API: ["OpenAI", "ChatGPT API", "GPT API"]
+  Multi-Provider AI: ["AI provider routing", "provider failover", "multi-provider AI integration"]
+  Data Visualization: ["Recharts", "charts", "dashboard charts", "Plotly", "Chart.js"]
+  Data Processing: ["data pipelines", "ETL", "data transformation", "data ingestion"]
+
+  # --- Testing / Quality -------------------------------------------------
+  Unit Testing: ["unit tests", "Jest", "Vitest", "JUnit", "pytest", "Mocha"]
+  Integration Testing: ["integration tests"]
+  Test Automation: ["automated testing", "Selenium", "Cypress", "Playwright"]
+  Debugging: ["troubleshooting", "root cause analysis"]
+  Code Review: ["peer review", "pull request review"]
+  Agile: ["Scrum", "Kanban", "sprint planning"]
+  Jira: ["Atlassian Jira"]
+  Figma: ["Figma design", "wireframes", "prototyping"]
+
+  # --- CS fundamentals ---------------------------------------------------
+  Data Structures: ["DSA", "data structures and algorithms"]
+  Algorithms: ["algorithm design", "algorithmic thinking"]
+  Object-Oriented Programming: ["OOP", "object oriented design", "OOPS"]
+  System Design: ["low level design", "high level design", "LLD", "HLD", "solution architecture"]
+  Operating Systems: ["OS concepts", "process management"]
+  Computer Networks: ["networking fundamentals", "TCP/IP", "HTTP"]
+  DBMS: ["database management systems"]
+  Problem Solving: ["analytical skills", "critical thinking"]
+  Version Control: ["source control", "branching strategy"]
+
+# ---------------------------------------------------------------------------
+# Phrases that mark a requirement as mandatory.
+# ---------------------------------------------------------------------------
+importance_markers:
+  required:
+    - "required"
+    - "must have"
+    - "must-have"
+    - "mandatory"
+    - "essential"
+    - "minimum"
+    - "strong experience"
+    - "proficiency in"
+    - "hands-on experience"
+  preferred:
+    - "preferred"
+    - "nice to have"
+    - "good to have"
+    - "is a plus"
+    - "bonus"
+    - "desirable"
+    - "advantage"
+    - "familiarity"
+    - "exposure"
+
+optional_markers:
+  - "exposure to"
+  - "familiarity with"
+  - "basic knowledge"
+  - "awareness of"
+  - "optional"
+
+eligibility_markers:
+  graduation: ["graduating", "graduation", "batch", "passing out", "class of", "year of passing"]
+  degree: ["b.tech", "b.e", "bachelor", "b.sc", "m.tech", "mca", "bca", "any graduate", "degree"]
+  academic: ["cgpa", "gpa", "percentage", "backlogs", "no backlogs"]
+  experience: ["years of experience", "fresher", "entry level", "experience required"]
+
+# ---------------------------------------------------------------------------
+# Words ignored when mining salient terms out of a job description.
+# ---------------------------------------------------------------------------
+stopwords:
+  - the
+  - and
+  - for
+  - with
+  - you
+  - your
+  - our
+  - are
+  - will
+  - have
+  - has
+  - this
+  - that
+  - from
+  - they
+  - their
+  - them
+  - who
+  - what
+  - when
+  - where
+  - which
+  - while
+  - about
+  - into
+  - over
+  - such
+  - able
+  - also
+  - any
+  - can
+  - could
+  - should
+  - would
+  - may
+  - might
+  - must
+  - not
+  - but
+  - all
+  - each
+  - other
+  - more
+  - most
+  - some
+  - than
+  - then
+  - there
+  - these
+  - those
+  - very
+  - well
+  - been
+  - being
+  - both
+  - does
+  - doing
+  - during
+  - before
+  - after
+  - above
+  - below
+  - between
+  - through
+  - under
+  - again
+  - further
+  - once
+  - only
+  - own
+  - same
+  - too
+  - just
+  - now
+  - here
+  - how
+  - why
+  - job
+  - role
+  - work
+  - working
+  - team
+  - teams
+  - candidate
+  - candidates
+  - company
+  - organization
+  - organisation
+  - apply
+  - application
+  - applicants
+  - responsibilities
+  - requirements
+  - qualifications
+  - preferred
+  - required
+  - skills
+  - ability
+  - experience
+  - years
+  - year
+  - strong
+  - good
+  - excellent
+  - knowledge
+  - understanding
+  - familiarity
+  - plus
+  - etc
+  - including
+  - include
+  - includes
+  - using
+  - use
+  - used
+  - new
+  - like
+  - help
+  - make
+  - made
+  - take
+  - get
+  - got
+  - one
+  - two
+  - three
+  - join
+  - looking
+  - seeking
+  - opportunity
+  - position
+  - location
+  - bangalore
+  - bengaluru
+  - chennai
+  - hyderabad
+  - pune
+  - mumbai
+  - india
+  - remote
+  - hybrid
+  - onsite
+  - full
+  - time
+  - part
+  - intern
+  - internship
+  - salary
+  - perks
+  - benefits
+  - ctc
+  - lpa
+  - week
+  - month
+  - day
+  - days
+  - hours
+  - please
+  - note
+  - we
+  - as
+  - at
+  - by
+  - in
+  - of
+  - on
+  - or
+  - to
+  - is
+  - it
+  - be
+  - "an"
+  - "a"
+  - "if"
+  - "so"
+  - "no"
+  - "up"
+  - "do"
+  - "on"
+  - "off"
+  - "yes"
+  - "true"
+  - "false"

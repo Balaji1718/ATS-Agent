@@ -1,0 +1,62 @@
+# ---------------------------------------------------------------------------
+# Candidate profile.  Edit these values freely - they are the engine's record
+# of your verified facts, and they override anything it guesses from a document.
+#
+# `section_order` is the contract the tailoring engine preserves: those nine
+# headings stay in exactly this order, including any that are empty.
+# ---------------------------------------------------------------------------
+
+name: "Balaji M"
+
+contact:
+  email: "balajimurugan1708@gmail.com"
+  phone: "+91 63743 80331"
+  location: "Theni, Tamil Nadu"
+  links:
+    LinkedIn: "https://www.linkedin.com/in/balaji-murugan-858013381"
+    GitHub: "https://github.com/Balaji1718"
+    HackerRank: "https://www.hackerrank.com/profile/balajimurugan171"
+    Portfolio: "https://balaji-m-portfolio-eight.vercel.app/"
+
+education:
+  degree: "B.Tech Information Technology"
+  institution: "Excel Engineering College (Autonomous), Tamil Nadu, India"
+  graduation_year: 2027
+  cgpa: 9.0
+  note: >-
+    Graduation year 2027 is taken from the candidate's stated profile and the
+    most recent tailored .tex. An older master file said "2023--2026"; that
+    conflict is flagged in analysis reports and should be confirmed.
+
+# Total professional experience in years. Student internships only, so 0.0.
+# The parser also estimates this from explicit date ranges found in the resume.
+experience_years: 0.0
+
+languages:
+  - "English"
+  - "Tamil"
+
+layout:
+  # The nine sections, in the exact order the template must preserve.
+  section_order:
+    - objective
+    - education
+    - skills
+    - projects
+    - experience
+    - certifications
+    - events
+    - volunteer
+    - languages
+
+  # Heading text found in the template -> canonical section key.
+  section_aliases:
+    objective: ["Career Objective", "Objective", "Professional Summary", "Summary"]
+    education: ["Education", "Academic Qualifications"]
+    skills: ["Technical Skills", "Skills", "Core Competencies"]
+    projects: ["Projects", "Academic Projects", "Key Projects"]
+    experience: ["Internship", "Internship Experience", "Work Experience", "Experience"]
+    certifications: ["Certifications", "Certification", "Courses"]
+    events: ["Technical Events", "Events", "Achievements"]
+    volunteer: ["Volunteer Experience", "Volunteering", "Community Service"]
+    languages: ["Languages", "Language Proficiency"]

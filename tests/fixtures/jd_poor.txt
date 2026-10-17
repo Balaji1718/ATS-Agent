@@ -1,0 +1,26 @@
+Job Title: Machine Learning Engineer
+Company: DeepVision Labs
+
+Requirements:
+- Strong experience with Python and PyTorch
+- Required: TensorFlow or PyTorch in production
+- Experience with scikit-learn and pandas
+- Solid understanding of deep learning and NLP
+- Must have experience with embeddings and vector databases
+- Required: Docker and Kubernetes for model deployment
+- Experience with AWS SageMaker
+
+Preferred:
+- Exposure to RAG pipelines
+- Familiarity with LLM fine-tuning
+- Knowledge of MLOps monitoring
+
+Eligibility:
+- M.Tech or PhD in Computer Science
+- Minimum CGPA of 8.0
+
+Responsibilities:
+- Train and evaluate deep learning models on large datasets
+- Build feature pipelines using pandas and NumPy
+- Deploy models to Kubernetes clusters on AWS
+- Research and implement state-of-the-art NLP techniques

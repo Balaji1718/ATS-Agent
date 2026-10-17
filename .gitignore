@@ -1,0 +1,68 @@
+# Generated outputs, local data and personal documents.
+# Nothing in this file should ever be committed to a public repository.
+
+# --- Analysis output (contains your resume and job descriptions) -----------
+output/
+!output/.gitkeep
+reports/
+backups/
+
+# --- Personal inputs -------------------------------------------------------
+# Your real resume, whatever the format. Keep the template, not the content.
+data/jds/*.txt
+data/jds/*.pdf
+data/jds/*.docx
+*.tex
+!templates/master_resume.tex
+templates/original/
+templates/private/
+
+# Evidence base is personal project documentation - keep it local.
+data/projects/evidence_base.yaml
+
+# --- Per-run artefacts -----------------------------------------------------
+*.pdf
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# --- Secrets ---------------------------------------------------------------
+.env
+.env.*
+*.key
+*.pem
+secrets.yaml
+config/local.yaml
+
+# --- Python ----------------------------------------------------------------
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+build/
+dist/
+
+# --- Editors / OS ----------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+desktop.ini
+
+# --- Web app ---
+web/backend/.env
+web/backend/.env.*
+web/frontend/.env
+web/frontend/.env.*
+web/backend/dist/
+web/frontend/dist/
+web/**/node_modules/
+uploads/*
+!uploads/.gitkeep

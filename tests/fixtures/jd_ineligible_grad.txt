@@ -1,0 +1,20 @@
+Job Title: Graduate Software Trainee
+Company: Batch Restricted Corp
+
+Requirements:
+- Must have experience with JavaScript and React.js
+- Required: Node.js
+- Knowledge of Git
+
+Eligibility:
+- B.Tech / B.E in Information Technology or Computer Science
+- Graduation batch: 2024-2025 only
+- Minimum CGPA of 7.5
+- No standing backlogs
+
+Responsibilities:
+- Build web interfaces using React.js
+- Support the backend team with Node.js services
+
+Note: This opening is exclusively for candidates who graduated in 2024 or 2025.
+Applications from other batches will not be processed.

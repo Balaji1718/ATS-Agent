@@ -1,0 +1,29 @@
+# Nixpacks configuration for ATS Resume Agent
+# Single-Service Native Cloud Deployment (No Docker)
+# Supports Node.js 22, Python 3.12, TeX Live (pdflatex), and Express static/API serving.
+
+[phases.setup]
+nixPkgs = [
+  "nodejs_22",
+  "python312",
+  "python312Packages.pip",
+  "texliveMedium",
+  "ghostscript"
+]
+
+[phases.install]
+cmds = [
+  "python3 -m venv .venv",
+  ".venv/bin/pip install --upgrade pip",
+  ".venv/bin/pip install -r requirements.txt",
+  "npm run install:all"
+]
+
+[phases.build]
+cmds = [
+  "npm run build",
+  "mkdir -p output/web uploads"
+]
+
+[start]
+cmd = "npm start"

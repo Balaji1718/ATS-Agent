@@ -1,0 +1,115 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[margin=1.35cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\usepackage{setspace}
+\usepackage{times}
+\renewcommand{\familydefault}{\rmdefault}
+\setstretch{1.03}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\titleformat{\section}{\fontsize{13}{15}\bfseries\raggedright}{}{0em}{}[\titlerule]
+\titlespacing{\section}{0pt}{7pt}{4pt}
+\setlist[itemize]{leftmargin=0.18in, topsep=2pt, partopsep=0pt, itemsep=2pt, parsep=0pt}
+\newcommand{\resumeItem}[1]{\item\small{#1}}
+\newcommand{\resumeSubheading}[4]{\item\begin{tabular*}{\textwidth}[t]{l@{\extracolsep{\fill}}r}\textbf{#1} & \textbf{#2} \\\ #3 & #4 \\\end{tabular*}}
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in,label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}}
+\begin{document}
+\begin{center}
+{\Huge \textbf{Balaji M}}\\[3pt]
+\href{mailto:balajimurugan1708@gmail.com}{balajimurugan1708@gmail.com} \ $|$ \ +91 63743 80331 \ $|$ \ Theni, Tamil Nadu\\[2pt]
+\href{https://www.linkedin.com/in/balaji-murugan-858013381}{LinkedIn} \ $|$ \href{https://github.com/Balaji1718}{GitHub} \ $|$ \href{https://www.hackerrank.com/profile/balajimurugan171}{HackerRank} \ $|$ \href{https://balaji-m-portfolio-eight.vercel.app/}{Portfolio}
+\end{center}
+\section*{Career Objective}
+B.Tech Information Technology candidate with hands-on project experience in frontend and full-stack development, Android applications, databases, and AI API integration. Seeking an entry-level software development role to build reliable, user-friendly applications, contribute to real-world projects, and continue strengthening engineering skills.
+\section*{Education}
+\resumeSubHeadingListStart
+\resumeSubheading{Bachelor of Technology in Information Technology}{2027 (Expected)}{Excel Engineering College (Autonomous), Tamil Nadu, India}{CGPA: 9/10}
+\resumeSubheading{Higher Secondary Certificate (HSC)}{2023}{Government Higher Secondary School -- Ariyakudi}{Percentage: 83.17\%}
+\resumeSubheading{Secondary School Leaving Certificate (SSLC)}{2021}{SMSV Higher Secondary School}{Pass}
+\resumeSubHeadingListEnd
+\section*{Technical Skills}
+\resumeItemListStart
+\resumeItem{\textbf{Languages:} Java, JavaScript, TypeScript}
+\resumeItem{\textbf{Frontend:} React.js, HTML5, CSS3, Tailwind CSS, Vite, responsive UI development}
+\resumeItem{\textbf{Backend \& APIs:} Node.js, Express.js, REST APIs, Axios, API integration}
+\resumeItem{\textbf{Databases:} Firebase Authentication, Cloud Firestore, PostgreSQL, MongoDB, MySQL}
+\resumeItem{\textbf{AI \& Visualization:} Groq API, Google Gemini API, multi-provider AI integration, Recharts, Three.js}
+\resumeItem{\textbf{Tools:} Git, GitHub, VS Code, Android Studio, Figma}
+\resumeItemListEnd
+\section*{Projects}
+\textbf{HealthGuardian AI -- AI-Assisted Health Information Platform}\\
+\textit{React 18, TypeScript, Vite, TanStack Router, Tailwind CSS, Three.js, Node.js, Express, Zod, Firebase Admin}
+\resumeItemListStart
+\resumeItem{Built an interactive healthcare interface with 3D anatomical models and organ highlighting to help users explore body systems visually.}
+\resumeItem{Connected symptom conversations with anatomical visualization so relevant organs could be highlighted during the interaction.}
+\resumeItem{Designed quota-aware routing across multiple AI providers, with cooldown-based failover when a provider is unavailable or rate-limited.}
+\resumeItem{Included voice/text health check-ins and lab-report parsing with reference-range comparisons to present health information in a structured format.}
+\resumeItemListEnd
+\textbf{SkillBridge -- Reciprocal Skill-Exchange Platform}\\
+\textit{React, TypeScript, Vite, Tailwind CSS, Firebase Authentication, Cloud Firestore, Express, Groq API}
+\resumeItemListStart
+\resumeItem{Developed a platform for users to discover skills and arrange reciprocal learning exchanges through listings and exchange-request workflows.}
+\resumeItem{Implemented skill matching and Firestore-backed listing/request workflows, including a documented 30-day request-expiry rule.}
+\resumeItem{Integrated Groq AI to assist with listing-description enhancement and added email-notification functionality through backend endpoints.}
+\resumeItem{Used reusable React UI patterns and responsive styling to organize skill discovery and exchange information.}
+\resumeItemListEnd
+\textbf{SpendPilot -- AI-Assisted Personal Finance Dashboard}\\
+\textit{React, TypeScript, Node.js, Express, Firebase Firestore, Groq API, Recharts}
+\resumeItemListStart
+\resumeItem{Developed budgeting and expense-tracking views for monitoring spending categories, budget overruns, and daily safe-to-spend estimates.}
+\resumeItem{Applied a 50/30/20 budget allocation approach and charts to present spending patterns and financial summaries.}
+\resumeItem{Integrated natural-language expense extraction and context-grounded AI chat to support expense entry and budget-related questions.}
+\resumeItem{Included dashboard summaries and CSV export to help users review and reuse expense data.}
+\resumeItemListEnd
+\textbf{BreathSmart -- Real-Time Air Quality Monitoring Dashboard}\\
+\textit{React, Node.js, Express, PostgreSQL, MongoDB, OpenAQ, WAQI, OpenWeather, Gemini API}
+\resumeItemListStart
+\resumeItem{Integrated air-quality and weather information from OpenAQ, WAQI, and OpenWeather to support multi-source pollution monitoring.}
+\resumeItem{Used PostgreSQL and MongoDB for data storage, with caching and scheduled collection documented in the project.}
+\resumeItem{Presented pollutant readings and WHO-guideline exceedance information, with Gemini-powered health recommendations based on available readings.}
+\resumeItem{Built React dashboard views and backend API routes for accessing and presenting air-quality data.}
+\resumeItemListEnd
+\textbf{FindBack -- Campus Lost-and-Found Android Application}\\
+\textit{Java, Android SDK, Firebase Authentication, Cloud Firestore}
+\resumeItemListStart
+\resumeItem{Developed an Android application for reporting lost and found items and tracking item status within a campus workflow.}
+\resumeItem{Implemented authentication, role-based workflows, claim-verification steps, and real-time item updates using Firebase services.}
+\resumeItem{Documented AI-assisted support using NVIDIA, Groq, Cohere, and OpenRouter providers, along with image handling for item posts.}
+\resumeItemListEnd
+\section*{Internship Experience}
+\resumeSubHeadingListStart
+\resumeSubheading{UI/UX Design Intern}{15--29 December 2025}{Zhahi Info Tech, Theni}{}
+\resumeItemListStart
+\resumeItem{Created UI/UX deliverables using Figma, including wireframes, interactive prototypes, user flows, and reusable UI components.}
+\resumeItem{Focused on layout consistency, visual hierarchy, and usability to communicate interface requirements clearly for implementation.}
+\resumeItemListEnd
+\resumeSubHeadingListEnd
+\section*{Certifications}
+\resumeItemListStart
+\resumeItem{\textbf{Programming in Java -- NPTEL, IIT Kharagpur} \hfill \textit{Jul--Oct 2024}\\12-week course; consolidated score: 55\%.}
+\resumeItem{\textbf{TCS iON Career Edge -- Young Professional} \hfill \textit{Jan 2025}\\Completed 2--18 January 2025; covered communication, presentation, soft skills, resume writing, interview skills, and IT foundational skills.}
+\resumeItem{\textbf{Prompt Engineering for Everyone -- Cognitive Class / IBM Developer Skills Network} \hfill \textit{4 Aug 2026}}
+\resumeItemListEnd
+\section*{Technical Events}
+\resumeItemListStart
+\resumeItem{Participated in the 30-hour AppViewX--PAYODA Hackathon '25 at Excel Engineering College, Namakkal, on 13--14 March 2025, contributing to a student resource-exchange platform.}
+\resumeItem{Participated in a paper presentation at a national-level symposium at MAM Engineering College, Trichy. Date omitted pending confirmation.}
+\resumeItemListEnd
+\section*{Volunteer Experience}
+
+\section*{Languages}
+\resumeItemListStart
+\resumeItem{English}
+\resumeItem{Tamil -- Native proficiency}
+\resumeItemListEnd
+\end{document}

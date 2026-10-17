@@ -1,0 +1,35 @@
+# ---------------------------------------------------------------------------
+# Runtime settings.
+#
+# Nothing here reaches the network except the optional Ollama block, and that
+# only ever points at a loopback address (the code refuses non-local hosts).
+# ---------------------------------------------------------------------------
+
+paths:
+  # Your master LaTeX resume. `ats init-master --from <file>` installs a copy.
+  # Your original file is never modified.
+  master_resume: "templates/master_resume.tex"
+  output_dir: "output"
+  data_dir: "data"
+  jd_dir: "data/jds"
+  project_dir: "data/projects"
+  template_dir: "templates"
+  backup_dir: "backups"
+
+latex:
+  # "pdflatex" means "find it on PATH, then in the usual MiKTeX/TeX Live
+  # locations". Put an absolute path here to pin a specific installation.
+  pdflatex: "pdflatex"
+  timeout_s: 180
+  # The resume must be exactly one A4 page; the compiler tightens spacing
+  # (never content, never the font size) to achieve it.
+  one_page_required: true
+  page_size: "a4paper"
+
+ollama:
+  # Optional. The deterministic analysis never needs a model. Set enabled: true
+  # and a model name to allow `ats review` / `--llm` extras.
+  enabled: false
+  host: "http://127.0.0.1:11434"
+  model: ""
+  timeout_s: 120

@@ -1,0 +1,31 @@
+Job Title: Software Engineer - Backend (Node.js)
+Company: Zoho Corporation
+Location: Chennai, Tamil Nadu
+
+About the role
+We are looking for an entry-level Software Engineer to join our platform team.
+
+Requirements:
+- Must have strong experience with Node.js and Express.js
+- Required: PostgreSQL and REST API design
+- Experience with JavaScript or TypeScript
+- Knowledge of Git and GitHub workflows
+- Understanding of authentication and role-based access control
+
+Preferred qualifications:
+- Experience with Docker is a plus
+- Familiarity with Redis caching is a plus
+- Exposure to AWS is nice to have
+- Knowledge of React.js is a bonus
+
+Eligibility:
+- B.Tech / B.E in Information Technology, Computer Science or related field
+- Graduation batch: 2026-2028
+- Minimum CGPA of 7.0, no backlogs
+
+Responsibilities:
+- Develop and maintain REST APIs using Node.js and Express
+- Design and optimize PostgreSQL schemas and queries
+- Collaborate with frontend engineers to integrate APIs
+- Write unit tests and participate in code reviews
+- Troubleshoot production issues and improve system reliability

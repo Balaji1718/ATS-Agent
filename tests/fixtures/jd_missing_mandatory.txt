@@ -1,0 +1,25 @@
+Job Title: Java Backend Engineer
+Company: Enterprise Systems India
+
+Requirements:
+- Must have strong experience with Java and Spring Boot
+- Required: AWS (EC2, S3, Lambda)
+- Required: Docker and Kubernetes
+- Experience with Apache Kafka
+- Knowledge of Oracle DB
+
+Preferred:
+- Exposure to Terraform
+- Familiarity with Jenkins
+
+Eligibility:
+- B.Tech in any discipline
+- Graduation batch: 2026-2028
+
+Responsibilities:
+- Build and maintain Spring Boot microservices
+- Deploy containerised services to Kubernetes on AWS
+- Design event-driven pipelines with Kafka
+
+Note: This is a mandatory-stack role. Candidates without Spring Boot, AWS or
+Kubernetes experience will not be shortlisted for the technical interview.

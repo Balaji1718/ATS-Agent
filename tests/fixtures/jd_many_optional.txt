@@ -1,0 +1,30 @@
+Job Title: Frontend Engineer
+Company: Optional Heavy Tech
+
+Requirements:
+- Must have strong experience with React.js
+- Required: JavaScript and TypeScript
+- Knowledge of Git and GitHub
+
+Preferred qualifications:
+- Exposure to Vue.js is a plus
+- Familiarity with Angular is a plus
+- Svelte experience is a bonus
+- Knowledge of SvelteKit is desirable
+- Experience with Redux Toolkit is nice to have
+- Exposure to GraphQL would be an added advantage
+- Familiarity with Webpack is a bonus
+- Knowledge of Vite is nice to have
+- Experience with Jest is a plus
+- Exposure to Cypress is desirable
+- Familiarity with Storybook is a bonus
+- Knowledge of Figma is nice to have
+- Experience with Accessibility is a plus
+- Exposure to WebSockets is desirable
+- Familiarity with Docker is nice to have
+- Knowledge of AWS Amplify is a bonus
+- Experience with Terraform is a plus
+
+Responsibilities:
+- Build accessible, responsive React interfaces
+- Collaborate with designers on component libraries
