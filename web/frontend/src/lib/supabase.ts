@@ -1,31 +1,27 @@
-import { createClient, type User, type Session } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, isSupabaseConfigured } from "./config";
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
-const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || '';
+let client: SupabaseClient | null = null;
 
-export const isSupabaseConfigured = Boolean(supabaseUrl && supabasePublishableKey);
-
-export const supabase = isSupabaseConfigured
-  ? createClient(supabaseUrl, supabasePublishableKey, {
-      auth: {
-        autoRefreshToken: true,
-        persistSession: true,
-        detectSessionInUrl: true,
-      },
-    })
-  : null;
-
-export async function getCurrentSession(): Promise<Session | null> {
-  if (!supabase) return null;
-  const { data, error } = await supabase.auth.getSession();
-  if (error) {
-    console.warn('Failed to retrieve session:', error.message);
-    return null;
+/** Browser-only Supabase client for the user's existing project. */
+export function getSupabase(): SupabaseClient | null {
+  if (!isSupabaseConfigured || typeof window === "undefined") return null;
+  if (!client) {
+    client = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true },
+    });
   }
-  return data.session;
+  return client;
 }
 
+/** Access token for backend API calls, or null when signed out/unconfigured. */
 export async function getCurrentToken(): Promise<string | null> {
-  const session = await getCurrentSession();
-  return session?.access_token || null;
+  const supabase = getSupabase();
+  if (!supabase) return null;
+  try {
+    const { data } = await supabase.auth.getSession();
+    return data.session?.access_token ?? null;
+  } catch {
+    return null;
+  }
 }

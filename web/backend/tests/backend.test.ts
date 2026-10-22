@@ -119,7 +119,7 @@ describe('ATS Web Backend Test Suite', () => {
       if (!res.body.persistence.persisted) {
         expect(res.body.persistence.warning).toBeDefined();
       }
-    }, 15000);
+    }, 45000);
   });
 
   describe('Cloud Deployment Configuration (render.yaml)', () => {

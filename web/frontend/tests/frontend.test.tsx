@@ -1,117 +1,138 @@
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
-import React from 'react';
-import { Navbar } from '../src/components/Navbar';
-import { WorkspacePage } from '../src/pages/WorkspacePage';
-import { DiagnosticsPage } from '../src/pages/DiagnosticsPage';
-import type { SystemStatus, ResumeProfile } from '../src/lib/api';
+import { describe, it, expect, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import React from "react";
+import { QueryClient } from "@tanstack/react-query";
+import { createRouter, rootRouteId } from "@tanstack/react-router";
+import { routeTree } from "../src/routeTree.gen";
+import { BrandMark } from "../src/components/app-shell";
+import { ScoreGauge, DimensionBar, SkillStatusBadge } from "../src/components/score";
+import { FileDrop } from "../src/components/file-drop";
 
-const mockSystemStatus: SystemStatus = {
-  server: { port: 8787, host: '127.0.0.1', logLevel: 'info' },
-  engine: {
-    python: '3.12.10',
-    projectRoot: 'D:\\ats-resume-agent',
-    weightsSum: 100,
-    dimensions: 9,
-    skillTaxonomyEntries: 158,
-    evidenceProjects: ['findback', 'airquality_analytics'],
-    masterResume: 'D:\\ats-resume-agent\\templates\\master_resume.tex',
-    masterResumeExists: true,
-    pdflatex: 'C:\\miktex\\pdflatex.EXE',
-    pdflatexFound: true,
-    outputDir: 'D:\\ats-resume-agent\\output',
-    gates: { required_skills_floor: 55, missing_required_cap: 58 },
-  },
-  ai: {
-    enabledByDefault: false,
-    primary: 'groq',
-    fallbackOrder: ['groq', 'nvidia'],
-    providers: [
-      {
-        id: 'groq',
-        label: 'Groq',
-        configured: true,
-        keyMasked: 'set (56 chars)',
-        model: 'openai/gpt-oss-20b',
-        models: ['openai/gpt-oss-20b'],
-        docsUrl: 'https://groq.com',
-      },
-    ],
-  },
-  extraction: {
-    enabled: true,
-    jinaConfigured: true,
-    jinaEndpoint: 'https://r.jina.ai/',
-  },
-};
+vi.mock("@tanstack/react-router", async () => {
+  const actual = await vi.importActual<typeof import("@tanstack/react-router")>("@tanstack/react-router");
+  return {
+    ...actual,
+    Link: ({ children, to, className, activeProps, ...props }: any) => (
+      <a href={typeof to === "string" ? to : "#"} className={className} {...props}>
+        {typeof children === "function" ? children({ isActive: false }) : children}
+      </a>
+    ),
+  };
+});
 
-const mockResumeProfile: ResumeProfile = {
-  masterResume: 'D:\\ats-resume-agent\\templates\\master_resume.tex',
-  masterResumeExists: true,
-  pdflatexFound: true,
-  evidenceProjects: ['findback', 'airquality_analytics'],
-  skillsCount: 158,
-  resumeScore: 84.5,
-  sections: ['Education', 'Experience', 'Projects', 'Skills'],
-  skillsByCategory: { Languages: ['Python', 'TypeScript'] },
-  issues: [],
-};
+describe("Frontend Architecture & Component Tests", () => {
+  const createTestRouter = () =>
+    createRouter({
+      routeTree,
+      context: { queryClient: new QueryClient() },
+    });
 
-describe('Frontend Component Tests', () => {
-  it('renders Navbar with status pill and navigation tabs', () => {
-    const setActiveTab = vi.fn();
-    const setIsDarkMode = vi.fn();
+  describe("TanStack Router Route Matching", () => {
+    it("matches landing page route for /", () => {
+      const router = createTestRouter();
+      const matches = router.matchRoutes("/");
+      expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
+      expect(matches.at(-1)?.routeId).toBe("/");
+    });
 
-    render(
-      <Navbar
-        activeTab="workspace"
-        setActiveTab={setActiveTab}
-        systemStatus={mockSystemStatus}
-        hasResults={false}
-        isDarkMode={false}
-        setIsDarkMode={setIsDarkMode}
-        onOpenAuth={() => {}}
-        onSignOut={() => {}}
-      />
-    );
+    it("matches auth page route for /auth", () => {
+      const router = createTestRouter();
+      const matches = router.matchRoutes("/auth");
+      expect(matches.at(-1)?.routeId).toBe("/auth");
+    });
 
-    expect(screen.getByText('ATS Resume Agent')).toBeInTheDocument();
-    expect(screen.getByText('Local-First')).toBeInTheDocument();
-    expect(screen.getByText('Python 3.12')).toBeInTheDocument();
-    expect(screen.getByText('LaTeX')).toBeInTheDocument();
+    it("matches workspace route for /workspace", () => {
+      const router = createTestRouter();
+      const matches = router.matchRoutes("/workspace");
+      expect(matches.at(-1)?.routeId).toBe("/_app/workspace");
+    });
+
+    it("matches dashboard route for /dashboard", () => {
+      const router = createTestRouter();
+      const matches = router.matchRoutes("/dashboard");
+      expect(matches.at(-1)?.routeId).toBe("/_app/dashboard");
+    });
+
+    it("matches evidence route for /evidence", () => {
+      const router = createTestRouter();
+      const matches = router.matchRoutes("/evidence");
+      expect(matches.at(-1)?.routeId).toBe("/_app/evidence");
+    });
+
+    it("matches AI providers configuration route", () => {
+      const router = createTestRouter();
+      const matches = router.matchRoutes("/settings/providers");
+      expect(matches.at(-1)?.routeId).toBe("/_app/settings/providers");
+    });
   });
 
-  it('renders Workspace page with character counter, resume selector, and unified job input', () => {
-    const onAnalysisComplete = vi.fn();
+  describe("BrandMark Component", () => {
+    it("renders branding with title and deterministic engine sublabel", () => {
+      render(<BrandMark />);
+      expect(screen.getByText("ATS Resume Studio")).toBeInTheDocument();
+      expect(screen.getByText("Deterministic Engine")).toBeInTheDocument();
+    });
 
-    render(
-      <WorkspacePage
-        systemStatus={mockSystemStatus}
-        resumeProfile={mockResumeProfile}
-        onAnalysisComplete={onAnalysisComplete}
-      />
-    );
-
-    // Target Resume card
-    expect(screen.getByText('Target Resume:')).toBeInTheDocument();
-    expect(screen.getByText('+ Upload Resume')).toBeInTheDocument();
-
-    // Unified Job Description section
-    expect(screen.getByText('Target Job Description')).toBeInTheDocument();
-    expect(screen.getByPlaceholderText(/Import from URL:/i)).toBeInTheDocument();
-
-    const textarea = screen.getByPlaceholderText(/Paste or edit the job description/i);
-    fireEvent.change(textarea, { target: { value: 'Senior Software Engineer with Python and AWS experience' } });
-
-    expect(screen.getByText(/characters/i)).toBeInTheDocument();
+    it("renders compact mode without sublabels", () => {
+      render(<BrandMark compact />);
+      expect(screen.queryByText("Deterministic Engine")).not.toBeInTheDocument();
+    });
   });
 
-  it('renders Diagnostics page with engine verification details', () => {
-    render(<DiagnosticsPage systemStatus={mockSystemStatus} />);
+  describe("Score Components", () => {
+    it("renders ScoreGauge with clamped score and accessible text", () => {
+      render(<ScoreGauge score={87.6} label="Overall Match" sublabel="Strong match" />);
 
-    expect(screen.getByText('All Systems Operational')).toBeInTheDocument();
-    expect(screen.getByText('3.12.10')).toBeInTheDocument();
-    expect(screen.getByText('100%')).toBeInTheDocument();
-    expect(screen.getByText('9 dimensions')).toBeInTheDocument();
+      expect(screen.getByRole("img", { name: /Overall Match: 88 out of 100/i })).toBeInTheDocument();
+      expect(screen.getByText("88")).toBeInTheDocument();
+      expect(screen.getByText("Overall Match")).toBeInTheDocument();
+      expect(screen.getByText("Strong match")).toBeInTheDocument();
+    });
+
+    it("renders DimensionBar with progressbar and contribution points", () => {
+      render(
+        <DimensionBar
+          label="Core Skills"
+          score={92}
+          weight={0.3}
+          contribution={27.6}
+          rationale="Matched 8 of 9 required skills"
+        />
+      );
+
+      expect(screen.getByText("Core Skills")).toBeInTheDocument();
+      expect(screen.getByText(/weight 30% · \+27\.6 pts/i)).toBeInTheDocument();
+      expect(screen.getByRole("progressbar", { name: "Core Skills" })).toHaveAttribute("aria-valuenow", "92");
+      expect(screen.getByText("Matched 8 of 9 required skills")).toBeInTheDocument();
+    });
+
+    it("renders SkillStatusBadge with appropriate status variants", () => {
+      const { rerender } = render(<SkillStatusBadge status="matched" />);
+      expect(screen.getByText("Matched")).toBeInTheDocument();
+
+      rerender(<SkillStatusBadge status="missing" />);
+      expect(screen.getByText("Missing")).toBeInTheDocument();
+
+      rerender(<SkillStatusBadge status="partial" />);
+      expect(screen.getByText("Partial")).toBeInTheDocument();
+    });
+  });
+
+  describe("FileDrop Component", () => {
+    it("renders file upload dropzone with labels and hints", () => {
+      const onChange = vi.fn();
+      render(
+        <FileDrop
+          accept=".pdf,.docx,.tex"
+          label="Drop your resume here"
+          hint="Supports PDF, DOCX, and LaTeX (.tex)"
+          value={null}
+          onChange={onChange}
+        />
+      );
+
+      expect(screen.getByText("Drop your resume here")).toBeInTheDocument();
+      expect(screen.getByText("Supports PDF, DOCX, and LaTeX (.tex)")).toBeInTheDocument();
+    });
   });
 });
