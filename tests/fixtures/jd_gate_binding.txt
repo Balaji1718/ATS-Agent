@@ -12,7 +12,7 @@ Requirements:
 - Required: GraphQL API development
 
 Preferred qualifications:
-- Exposure to Redis caching is nice to have
+- Exposure to Redis caching and MongoDB is nice to have
 
 Eligibility:
 - B.Tech / B.E in Information Technology or Computer Science
